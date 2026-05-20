@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "670698047553",
+    "project_id": "taskflow-3a657",
+    "storage_bucket": "taskflow-3a657.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:670698047553:android:a55578c472f881b34a9ec0",
+        "android_client_info": {
+          "package_name": "com.hardipsolanki.TaskFlow"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBOEjU1t_8JceOZMKWIryvMQi6TNwfZ-5s"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
