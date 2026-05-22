@@ -14,8 +14,6 @@ import {
 
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { Ionicons } from "@expo/vector-icons";
-
 import { Controller, useForm } from "react-hook-form";
 
 import Button from "@/components/common/Button";
@@ -30,132 +28,259 @@ import { useRouter } from "expo-router";
 import { ROUTES_PATH } from "@/constants";
 import SocialButton from "@/components/common/SocialButton";
 import GoogleImage from "@/assets/svg/Google";
-
-type LOGINFormData = {
-  email: string;
-  password: string;
-};
+import { useLogin } from "@/hooks/mutations/useLoginUser";
+import { Login } from "@/types";
+import Toast from "react-native-toast-message";
+import { authServices } from "@/firebase/auth";
 
 const LOGINScreen = () => {
   const router = useRouter();
+
+  const { mutate, isPending } = useLogin();
+
   const {
     control,
     handleSubmit,
     formState: { errors },
-  } = useForm<LOGINFormData>({
+  } = useForm<Login>({
     defaultValues: {
       email: "",
       password: "",
     },
   });
 
-  const onSubmit = (data: LOGINFormData) => {
-    console.log(data);
+  const onSubmit = (data: Login) => {
+    mutate(data, {
+      onSuccess: () => {
+        console.log("Login successful");
+
+        Toast.show({
+          type: "success",
+          text1: "Login successful",
+        });
+
+        router.replace(ROUTES_PATH.home);
+      },
+
+      onError: (error) => {
+        Toast.show({
+          type: "error",
+          text1: error.message || "Login failed",
+        });
+
+        console.log(
+          "Error while login user: ",
+          error
+        );
+      },
+    });
   };
 
   return (
     <SafeAreaView style={styles.safeArea}>
       <KeyboardAvoidingView
         style={styles.keyboardContainer}
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        behavior={
+          Platform.OS === "ios"
+            ? "padding"
+            : undefined
+        }
       >
         <ScrollView
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.scrollContent}
         >
-          <View style={styles.logoContainer}>
-            <View style={styles.logoBox}>
-              <Text style={styles.logoText}>T</Text>
+          <View style={styles.content}>
+            <View style={styles.logoContainer}>
+              <View style={styles.logoBox}>
+                <Text style={styles.logoText}>
+                  T
+                </Text>
+              </View>
+
+              <Text style={styles.appName}>
+                {TEXTS.LOGIN.appName}
+              </Text>
+
+              <Text style={styles.subtitle}>
+                {TEXTS.LOGIN.subtitle}
+              </Text>
             </View>
 
-            <Text style={styles.appName}>{TEXTS.LOGIN.appName}</Text>
-
-            <Text style={styles.subtitle}>{TEXTS.LOGIN.subtitle}</Text>
-          </View>
-
-          <View style={styles.card}>
-            <View style={styles.formContainer}>
-              <Controller
-                control={control}
-                name="email"
-                rules={{
-                  required: TEXTS.LOGIN.emailRequired,
-                }}
-                render={({ field: { onChange, value } }) => (
-                  <Input
-                    label={TEXTS.LOGIN.emailLabel}
-                    placeholder={TEXTS.LOGIN.emailPlaceholder}
-                    keyboardType="email-address"
-                    autoCapitalize="none"
-                    value={value}
-                    onChangeText={onChange}
-                    error={errors.email?.message}
-                  />
-                )}
-              />
-
-              <Controller
-                control={control}
-                name="password"
-                rules={{
-                  required: TEXTS.LOGIN.passwordRequired,
-                }}
-                render={({ field: { onChange, value } }) => (
-                  <View>
-                    <View style={styles.passwordHeader}>
-                      <Text style={styles.passwordLabel}>
-                        {TEXTS.LOGIN.passwordLabel}
-                      </Text>
-
-                      <Pressable>
-                        <Text style={styles.linkText}>
-                          {TEXTS.LOGIN.forgotPassword}
-                        </Text>
-                      </Pressable>
-                    </View>
-
+            <View style={styles.card}>
+              <View style={styles.formContainer}>
+                <Controller
+                  control={control}
+                  name="email"
+                  rules={{
+                    required:
+                      TEXTS.LOGIN.emailRequired,
+                  }}
+                  render={({
+                    field: {
+                      onChange,
+                      value,
+                    },
+                  }) => (
                     <Input
-                      placeholder={TEXTS.LOGIN.passwordPlaceholder}
-                      secureTextEntry
+                      label={
+                        TEXTS.LOGIN.emailLabel
+                      }
+                      placeholder={
+                        TEXTS.LOGIN
+                          .emailPlaceholder
+                      }
+                      keyboardType="email-address"
+                      autoCapitalize="none"
                       value={value}
                       onChangeText={onChange}
-                      error={errors.password?.message}
+                      error={
+                        errors.email?.message
+                      }
                     />
-                  </View>
-                )}
-              />
+                  )}
+                />
 
-              <Button
-                title={TEXTS.LOGIN.buttonTitle}
-                onPress={handleSubmit(onSubmit)}
-              />
+                <Controller
+                  control={control}
+                  name="password"
+                  rules={{
+                    required:
+                      TEXTS.LOGIN
+                        .passwordRequired,
+                  }}
+                  render={({
+                    field: {
+                      onChange,
+                      value,
+                    },
+                  }) => (
+                    <View>
+                      <View
+                        style={
+                          styles.passwordHeader
+                        }
+                      >
+                        <Text
+                          style={
+                            styles.passwordLabel
+                          }
+                        >
+                          {
+                            TEXTS.LOGIN
+                              .passwordLabel
+                          }
+                        </Text>
 
-              <View style={styles.dividerContainer}>
-                <View style={styles.divider} />
+                        <Pressable>
+                          <Text
+                            style={
+                              styles.linkText
+                            }
+                          >
+                            {
+                              TEXTS.LOGIN
+                                .forgotPassword
+                            }
+                          </Text>
+                        </Pressable>
+                      </View>
 
-                <Text style={styles.dividerText}>
-                  {TEXTS.LOGIN.continueWith}
-                </Text>
+                      <Input
+                        placeholder={
+                          TEXTS.LOGIN
+                            .passwordPlaceholder
+                        }
+                        secureTextEntry
+                        value={value}
+                        onChangeText={onChange}
+                        error={
+                          errors.password
+                            ?.message
+                        }
+                      />
+                    </View>
+                  )}
+                />
 
-                <View style={styles.divider} />
+                <Button
+                  title={
+                    TEXTS.LOGIN.buttonTitle
+                  }
+                  onPress={handleSubmit(
+                    onSubmit
+                  )}
+                  loading={isPending}
+                />
+
+                <View
+                  style={
+                    styles.dividerContainer
+                  }
+                >
+                  <View
+                    style={styles.divider}
+                  />
+
+                  <Text
+                    style={
+                      styles.dividerText
+                    }
+                  >
+                    {
+                      TEXTS.LOGIN
+                        .continueWith
+                    }
+                  </Text>
+
+                  <View
+                    style={styles.divider}
+                  />
+                </View>
+
+                <View
+                  style={
+                    styles.socialButtonWrapper
+                  }
+                >
+                  <SocialButton
+                    title={
+                      TEXTS.LOGIN
+                        .googleButtonTitle
+                    }
+                    onPress={authServices.signInWithGoogle}
+                  >
+                    <GoogleImage
+                      width={20}
+                      height={20}
+                    />
+                  </SocialButton>
+                </View>
               </View>
-              <SocialButton
-                title={TEXTS.LOGIN.googleButtonTitle}
-                onPress={() => {}}
-              >
-                <GoogleImage style={{height: 20, width: 20}} />
-              </SocialButton>
             </View>
-          </View>
 
-          <View style={styles.footerContainer}>
-            <Text style={styles.footerText}>
-              {TEXTS.LOGIN.footerText}{" "}
-              <Pressable onPress={() => router.push(ROUTES_PATH.auth.SIGNUP)}>
-                <Text style={styles.linkText}>{TEXTS.LOGIN.signUp}</Text>
-              </Pressable>
-            </Text>
+            <View
+              style={styles.footerContainer}
+            >
+              <Text style={styles.footerText}>
+                {TEXTS.LOGIN.footerText}{" "}
+                <Pressable
+                  onPress={() =>
+                    router.push(
+                      ROUTES_PATH.auth
+                        .SIGNUP
+                    )
+                  }
+                >
+                  <Text
+                    style={styles.linkText}
+                  >
+                    {TEXTS.LOGIN.signUp}
+                  </Text>
+                </Pressable>
+              </Text>
+            </View>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -177,20 +302,27 @@ const styles = StyleSheet.create({
 
   scrollContent: {
     flexGrow: 1,
+  },
+
+  content: {
+    flex: 1,
     justifyContent: "center",
-    paddingBottom: SPACING["2xl"],
+
+    paddingHorizontal: SPACING.lg,
+    paddingVertical: SPACING["2xl"],
   },
 
   logoContainer: {
     alignItems: "center",
-    marginBottom: SPACING["2xl"],
+
+    marginBottom: SPACING["3xl"],
   },
 
   logoBox: {
-    width: 56,
-    height: 56,
+    width: 64,
+    height: 64,
 
-    borderRadius: RADIUS.md,
+    borderRadius: RADIUS.lg,
 
     alignItems: "center",
     justifyContent: "center",
@@ -201,19 +333,23 @@ const styles = StyleSheet.create({
   },
 
   logoText: {
-    fontSize: 28,
+    fontSize: 30,
     fontWeight: FONT_WEIGHT.bold,
+
     color: COLORS.white,
   },
 
   appName: {
-    fontSize: 40,
+    fontSize: 38,
     fontWeight: FONT_WEIGHT.bold,
+
     color: COLORS.primaryText,
   },
 
   subtitle: {
     marginTop: SPACING.xs,
+
+    textAlign: "center",
 
     fontSize: FONT_SIZE.md,
     fontWeight: FONT_WEIGHT.regular,
@@ -222,14 +358,8 @@ const styles = StyleSheet.create({
   },
 
   card: {
-    // borderWidth: 1,
-    // borderColor: COLORS.border,
-
-    borderRadius: RADIUS.lg,
-
-    // backgroundColor: COLORS.white,
-
-    padding: SPACING.lg,
+    borderRadius: RADIUS.xl,
+    backgroundColor: COLORS.white,
   },
 
   formContainer: {
@@ -238,6 +368,7 @@ const styles = StyleSheet.create({
 
   passwordHeader: {
     flexDirection: "row",
+
     alignItems: "center",
     justifyContent: "space-between",
 
@@ -247,61 +378,56 @@ const styles = StyleSheet.create({
   passwordLabel: {
     fontSize: FONT_SIZE.sm,
     fontWeight: FONT_WEIGHT.medium,
+
     color: COLORS.primaryText,
   },
 
   linkText: {
     color: COLORS.primary,
+
     fontSize: FONT_SIZE.sm,
     fontWeight: FONT_WEIGHT.semibold,
   },
 
   dividerContainer: {
     flexDirection: "row",
+
     alignItems: "center",
 
     gap: SPACING.md,
+
+    marginVertical: SPACING.sm,
   },
 
   divider: {
     flex: 1,
+
     height: 1,
+
     backgroundColor: COLORS.border,
   },
 
   dividerText: {
     fontSize: FONT_SIZE.sm,
     fontWeight: FONT_WEIGHT.semibold,
+
     color: COLORS.secondaryText,
   },
 
-  googleButton: {
-    height: 55,
-
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-
-    gap: SPACING.md,
-
-    borderWidth: 1,
-    borderColor: COLORS.border,
-
-    borderRadius: RADIUS.sm,
-
-    backgroundColor: COLORS.white,
+  socialButtonWrapper: {
+    width: "100%",
   },
 
-
-
   footerContainer: {
-    marginTop: SPACING["2xl"],
+    marginTop: SPACING["3xl"],
+
     alignItems: "center",
   },
 
   footerText: {
     fontSize: FONT_SIZE.md,
     fontWeight: FONT_WEIGHT.regular,
+
     color: COLORS.secondaryText,
   },
 });

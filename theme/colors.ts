@@ -28,6 +28,13 @@ export const COLORS = {
   backgroundLight: "#F7F9FB",
   lightRed: "#FFDAD6",
   whiteTransparent: "#FFFFFF80",
+  purpleCard: "#6C63FF",
+  green: "#22C55E",
+  orange: "#F97316",
+  red: "#EF4444",
+  shadow: "#000000",
+  task: "#F6F3F2"
+
 };
 
    

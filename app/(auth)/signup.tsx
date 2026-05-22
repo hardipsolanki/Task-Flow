@@ -29,18 +29,13 @@ import { SPACING } from "@/theme/spacing";
 import { TEXTS } from "@/constants/text";
 import { useRouter } from "expo-router";
 import { ROUTES_PATH } from "@/constants";
-
-
-type SignupFormData = {
-  fullName: string;
-  email: string;
-  password: string;
-  confirmPassword: string;
-  acceptTerms: boolean;
-};
+import { SignupFormData } from "@/types";
+import { useSignUp } from "@/hooks/mutations/useCreateUser";
+import Toast from "react-native-toast-message";
 
 const SignupScreen = () => {
-    const router = useRouter();
+  const router = useRouter();
+  const { mutate, isPending } = useSignUp();
 
   const {
     control,
@@ -62,35 +57,45 @@ const SignupScreen = () => {
   const password = watch("password");
 
   const onSubmit = (data: SignupFormData) => {
-    console.log(data);
+    const { acceptTerms, confirmPassword, ...rest } = data;
+    mutate(rest, {
+      onSuccess: (data) => {
+        Toast.show({
+          type: "success",
+          text1: "Signup successful",
+        })
+        router.push(ROUTES_PATH.auth.LOGIN);
+      },
+      onError: (error) => {
+        Toast.show({
+          type: "error",
+          text1: error.message || "Signup failed",
+        })
+        console.log("Error while signup user: ", error);
+      },
+    });
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}  >
+    <SafeAreaView style={styles.safeArea} edges={["top"]}>
       <KeyboardAvoidingView
         style={styles.keyboardContainer}
         behavior={Platform.OS === "ios" ? "padding" : "height"}
       >
-          <StatusBar barStyle="dark-content" />
+        <StatusBar barStyle="dark-content" />
         <ScrollView
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={styles.scrollContent}
         >
           <Pressable style={styles.backButton}>
-            <Ionicons
-              name="arrow-back"
-              size={24}
-              color={COLORS.primaryText}
-            />
+            <Ionicons name="arrow-back" size={24} color={COLORS.primaryText} />
           </Pressable>
 
           <View style={styles.headerContainer}>
             <Text style={styles.title}>{TEXTS.SIGNUP.title}</Text>
 
-            <Text style={styles.subtitle}>
-              {TEXTS.SIGNUP.subtitle}
-            </Text>
+            <Text style={styles.subtitle}>{TEXTS.SIGNUP.subtitle}</Text>
           </View>
 
           <View style={styles.formContainer}>
@@ -168,51 +173,66 @@ const SignupScreen = () => {
               )}
             />
 
-            <Pressable
-              style={styles.checkboxContainer}
-              onPress={() =>
-                setValue("acceptTerms", !acceptTerms)
-              }
-            >
-              <View
-                style={[
-                  styles.checkbox,
-                  acceptTerms && styles.checkboxSelected,
-                ]}
-              >
-                {acceptTerms && (
-                  <Ionicons
-                    name="checkmark"
-                    size={14}
-                    color={COLORS.white}
-                  />
-                )}
-              </View>
+            <Controller
+              control={control}
+              name="acceptTerms"
+              rules={{
+                validate: (value) =>
+                  value || "Please accept terms and conditions",
+              }}
+              render={({ field: { value, onChange } }) => (
+                <>
+                  <Pressable
+                    style={styles.checkboxContainer}
+                    onPress={() => onChange(!value)}
+                  >
+                    <View
+                      style={[
+                        styles.checkbox,
+                        value && styles.checkboxSelected,
+                      ]}
+                    >
+                      {value && (
+                        <Ionicons
+                          name="checkmark"
+                          size={14}
+                          color={COLORS.white}
+                        />
+                      )}
+                    </View>
 
-              <Text style={styles.termsText}>
-                {TEXTS.SIGNUP.termsText}{" "}
-                <Text style={styles.linkText}>
-                  {TEXTS.SIGNUP.termsOfService}
-                </Text>{" "}
-                and{" "}
-                <Text style={styles.linkText}>
-                  {TEXTS.SIGNUP.privacyPolicy}
-                </Text>
-              </Text>
-            </Pressable>
+                    <Text style={styles.termsText}>
+                      {TEXTS.SIGNUP.termsText}{" "}
+                      <Text style={styles.linkText}>
+                        {TEXTS.SIGNUP.termsOfService}
+                      </Text>{" "}
+                      and{" "}
+                      <Text style={styles.linkText}>
+                        {TEXTS.SIGNUP.privacyPolicy}
+                      </Text>
+                    </Text>
+                  </Pressable>
+
+                  {errors.acceptTerms && (
+                    <Text style={styles.errorText}>
+                      {errors.acceptTerms.message}
+                    </Text>
+                  )}
+                </>
+              )}
+            />
 
             <Button
               title={TEXTS.SIGNUP.buttonTitle}
               onPress={handleSubmit(onSubmit)}
+              loading={isPending}
             />
           </View>
           <View style={styles.footerContainer}>
             <Text style={styles.footerText}>
               {TEXTS.SIGNUP.footerText}{" "}
               <Pressable onPress={() => router.push(ROUTES_PATH.auth.LOGIN)}>
-              <Text style={styles.linkText}>
-                {TEXTS.SIGNUP.signIn}
-              </Text>
+                <Text style={styles.linkText}>{TEXTS.SIGNUP.signIn}</Text>
               </Pressable>
             </Text>
           </View>
@@ -225,7 +245,7 @@ const SignupScreen = () => {
 export default SignupScreen;
 
 const styles = StyleSheet.create({
-safeArea: {
+  safeArea: {
     flex: 1,
     backgroundColor: COLORS.white,
   },
@@ -315,5 +335,11 @@ safeArea: {
     fontSize: FONT_SIZE.md,
     fontWeight: FONT_WEIGHT.regular,
     color: COLORS.secondaryText,
+  },
+
+  errorText: {
+    fontSize: FONT_SIZE.sm,
+    fontWeight: FONT_WEIGHT.regular,
+    color: COLORS.error,
   },
 });

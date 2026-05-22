@@ -12,7 +12,20 @@
           "package_name": "com.hardipsolanki.TaskFlow"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "670698047553-odr4avg1cv37d6ns4hvtkbuqbdql01jh.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.hardipsolanki.TaskFlow",
+            "certificate_hash": "5e8f16062ea3cd2c4a0d547876baa6f38cabf625"
+          }
+        },
+        {
+          "client_id": "670698047553-ijlb9t0l73shcpm3ouajom3n0etva2t2.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyBOEjU1t_8JceOZMKWIryvMQi6TNwfZ-5s"
@@ -20,7 +33,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "670698047553-ijlb9t0l73shcpm3ouajom3n0etva2t2.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "670698047553-5cp1afvg9js1oqb5bsa1bgi9oshb69ij.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.hardipsolanki.TaskFlow"
+              }
+            }
+          ]
         }
       }
     }

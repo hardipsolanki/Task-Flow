@@ -10,7 +10,8 @@
     "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
-      "googleServicesFile": "./GoogleService-Info.plist"
+      "googleServicesFile": "./GoogleService-Info.plist",
+      "bundleIdentifier": "com.hardipsolanki.TaskFlow"
     },
     "android": {
       "adaptiveIcon": {
@@ -21,7 +22,7 @@
       },
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
-       "googleServicesFile": "./google-services.json",
+      "googleServicesFile": "./google-services.json",
       "package": "com.hardipsolanki.TaskFlow"
     },
     "web": {
@@ -30,6 +31,16 @@
     },
     "plugins": [
       "expo-router",
+      "@react-native-firebase/app",
+      "@react-native-firebase/auth",
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "useFrameworks": "static"
+          }
+        }
+      ],
       [
         "expo-splash-screen",
         {
@@ -42,8 +53,7 @@
           }
         }
       ],
-       "@react-native-firebase/app",
-      "@react-native-firebase/auth"
+      "@react-native-google-signin/google-signin"
     ],
     "experiments": {
       "typedRoutes": true,
